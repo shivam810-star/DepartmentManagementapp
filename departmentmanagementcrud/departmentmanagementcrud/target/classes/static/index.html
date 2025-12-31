@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Department Management System</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f8;
+            padding: 30px;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            width: 80%;
+            margin: auto;
+            border-radius: 6px;
+        }
+        input {
+            padding: 8px;
+            margin: 6px;
+            width: 220px;
+        }
+        button {
+            padding: 8px 14px;
+            margin: 6px;
+            background: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        .delete-btn {
+            background: #e74c3c;
+        }
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background: #2c3e50;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Department Management CRUD</h2>
+
+    <h3>Add / Update Department</h3>
+    <input type="number" id="id" placeholder="Department ID (update)">
+    <input type="text" id="code" placeholder="Department Code">
+    <input type="text" id="name" placeholder="Department Name"><br>
+    <button onclick="addDepartment()">Add</button>
+    <button onclick="updateDepartment()">Update</button>
+
+    <h3>Delete Department</h3>
+    <input type="number" id="deleteId" placeholder="Department ID">
+    <button class="delete-btn" onclick="deleteDepartment()">Delete</button>
+
+    <h3>All Departments</h3>
+    <button onclick="getDepartments()">Load Departments</button>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Code</th>
+            <th>Name</th>
+        </tr>
+        </thead>
+        <tbody id="deptTable"></tbody>
+    </table>
+</div>
+
+<script>
+    const BASE_URL = "http://localhost:8091/departments";
+
+    function getDepartments() {
+        fetch(BASE_URL)
+            .then(res => res.json())
+            .then(data => {
+                let rows = "";
+                data.forEach(d => {
+                    rows += `
+                        <tr>
+                            <td>${d.id}</td>
+                            <td>${d.departmentCode}</td>
+                            <td>${d.departmentName}</td>
+                        </tr>
+                    `;
+                });
+                document.getElementById("deptTable").innerHTML = rows;
+            });
+    }
+
+    function addDepartment() {
+        const dept = {
+            departmentCode: document.getElementById("code").value,
+            departmentName: document.getElementById("name").value
+        };
+
+        fetch(BASE_URL, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(dept)
+        })
+            .then(res => res.text())
+            .then(msg => {
+                alert(msg);
+                getDepartments();
+            });
+    }
+
+    function updateDepartment() {
+        const id = document.getElementById("id").value;
+
+        const dept = {
+            departmentCode: document.getElementById("code").value,
+            departmentName: document.getElementById("name").value
+        };
+
+        fetch(`${BASE_URL}/${id}`, {
+            method: "PUT",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(dept)
+        })
+            .then(res => res.text())
+            .then(msg => {
+                alert(msg);
+                getDepartments();
+            });
+    }
+
+    function deleteDepartment() {
+        const id = document.getElementById("deleteId").value;
+
+        fetch(`${BASE_URL}/${id}`, { method: "DELETE" })
+            .then(res => res.text())
+            .then(msg => {
+                alert(msg);
+                getDepartments();
+            });
+    }
+</script>
+
+</body>
+</html>
